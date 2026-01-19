@@ -50,8 +50,13 @@ const Bar = () => {
           sx={{ fontWeight: 600 }}
         />
         <Tab
-          label={`Not Started (${getStatusCount('not_started')})`}
-          value="not_started"
+          label={`New (${getStatusCount('new')})`}
+          value="new"
+          sx={{ fontWeight: 600 }}
+        />
+        <Tab
+          label={`Acknowledged (${getStatusCount('acknowledged')})`}
+          value="acknowledged"
           sx={{ fontWeight: 600 }}
         />
         <Tab
@@ -60,8 +65,13 @@ const Bar = () => {
           sx={{ fontWeight: 600 }}
         />
         <Tab
-          label={`Ready (${getStatusCount('ready')})`}
-          value="ready"
+          label={`Bump (${getStatusCount('bump')})`}
+          value="bump"
+          sx={{ fontWeight: 600 }}
+        />
+        <Tab
+          label={`Served (${getStatusCount('served')})`}
+          value="served"
           sx={{ fontWeight: 600 }}
         />
       </Tabs>

@@ -158,8 +158,8 @@ const OrderDetail = () => {
   };
 
   return (
-    <Box sx={{ height: 'calc(100vh - 150px)', display: 'flex', flexDirection: 'column' }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
+    <Box sx={{ height: 'calc(100vh - 80px)', display: 'flex', flexDirection: 'column' }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
         <IconButton onClick={() => navigate('/pos')}>
           <ArrowBack />
         </IconButton>
@@ -169,8 +169,8 @@ const OrderDetail = () => {
       </Box>
 
       <Box sx={{ display: 'flex', gap: 2, flex: 1, overflow: 'hidden' }}>
-        {/* Left Column - Categories (25%) */}
-        <Box sx={{ width: '25%', height: '100%' }}>
+        {/* Left Column - Categories (22%) */}
+        <Box sx={{ width: '22%', height: '100%' }}>
           <CategoryPanel
             categories={categories}
             selectedCategory={selectedCategory}
@@ -180,10 +180,10 @@ const OrderDetail = () => {
           />
         </Box>
 
-        {/* Middle Column - Food Items (50%) */}
+        {/* Middle Column - Food Items (54%) */}
         <Box
           sx={{
-            width: '50%',
+            width: '54%',
             height: '100%',
             overflowY: 'auto',
             pr: 1,
@@ -247,8 +247,8 @@ const OrderDetail = () => {
           )}
         </Box>
 
-        {/* Right Column - Order Summary (25%) */}
-        <Box sx={{ width: '25%', height: '100%' }}>
+        {/* Right Column - Order Summary (24%) */}
+        <Box sx={{ width: '24%', height: '100%' }}>
           <Box sx={{ position: 'sticky', top: 0, height: '100%' }}>
             <PaymentPanel
               items={orderItems}

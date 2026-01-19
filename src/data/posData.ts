@@ -154,7 +154,7 @@ export const menuItems: MenuItem[] = [
     category: 'rice-curry',
     subCategory: 'rice-curry-veg',
     available: true,
-    image: '/images/menu/veg-curry.jpg',
+    image: '/images/menu/vegitable curry & rice.jpg',
   },
   {
     id: 'RC002',
@@ -163,7 +163,7 @@ export const menuItems: MenuItem[] = [
     category: 'rice-curry',
     subCategory: 'rice-curry-veg',
     available: true,
-    image: '/images/menu/dhal-curry.jpg',
+    image: '/images/menu/dhal curry & rice.jpg',
   },
   {
     id: 'RC003',
@@ -172,6 +172,7 @@ export const menuItems: MenuItem[] = [
     category: 'rice-curry',
     subCategory: 'rice-curry-veg',
     available: true,
+    image: '/images/menu/potato curry with rice.jpg',
   },
 
   // Rice & Curry - Chicken
@@ -182,7 +183,7 @@ export const menuItems: MenuItem[] = [
     category: 'rice-curry',
     subCategory: 'rice-curry-chicken',
     available: true,
-    image: '/images/menu/chicken-curry.jpg',
+    image: '/images/menu/chicken curry & rice.jpg',
   },
   {
     id: 'RC005',
@@ -191,7 +192,7 @@ export const menuItems: MenuItem[] = [
     category: 'rice-curry',
     subCategory: 'rice-curry-chicken',
     available: true,
-    image: '/images/menu/chicken-biryani.jpg',
+    image: '/images/menu/chicken biriyani.jpg',
   },
   {
     id: 'RC006',
@@ -211,7 +212,7 @@ export const menuItems: MenuItem[] = [
     category: 'rice-curry',
     subCategory: 'rice-curry-fish',
     available: true,
-    image: '/images/menu/fish-curry.jpg',
+    image: '/images/menu/fish curry & rice.jpg',
   },
   {
     id: 'RC008',
@@ -231,6 +232,7 @@ export const menuItems: MenuItem[] = [
     category: 'rice-curry',
     subCategory: 'rice-curry-egg',
     available: true,
+    image: '/images/menu/Egg curyy & rice.jpg',
   },
   {
     id: 'RC010',
@@ -239,6 +241,7 @@ export const menuItems: MenuItem[] = [
     category: 'rice-curry',
     subCategory: 'rice-curry-egg',
     available: true,
+    image: '/images/menu/Boiled egg.jpg',
   },
 
   // Noodles - Vegetarian
@@ -249,7 +252,7 @@ export const menuItems: MenuItem[] = [
     category: 'noodles',
     subCategory: 'noodles-veg',
     available: true,
-    image: '/images/menu/veg-noodles.jpg',
+    image: '/images/menu/vegitable fried noodles.jpg',
     sizes: [
       { name: 'Regular', priceAdjustment: 0 },
       { name: 'Large', priceAdjustment: 3.00 },
@@ -262,6 +265,7 @@ export const menuItems: MenuItem[] = [
     category: 'noodles',
     subCategory: 'noodles-veg',
     available: true,
+    image: '/images/menu/hakka noodles.jpg',
   },
 
   // Noodles - Chicken
@@ -285,6 +289,7 @@ export const menuItems: MenuItem[] = [
     category: 'noodles',
     subCategory: 'noodles-chicken',
     available: true,
+    image: '/images/menu/chicken chow mein.jpg',
   },
 
   // Noodles - Seafood
@@ -295,6 +300,7 @@ export const menuItems: MenuItem[] = [
     category: 'noodles',
     subCategory: 'noodles-seafood',
     available: true,
+    image: '/images/menu/seafood noodles.jpg',
   },
   {
     id: 'N006',
@@ -303,6 +309,7 @@ export const menuItems: MenuItem[] = [
     category: 'noodles',
     subCategory: 'noodles-seafood',
     available: true,
+    image: '/images/menu/prawn noodles.jpg',
   },
 
   // Starters
@@ -513,13 +520,6 @@ export const menuItems: MenuItem[] = [
     image: '/images/menu/green tea.jpg',
   },
   {
-    id: 'D005',
-    name: 'Mineral Water',
-    price: 2.99,
-    category: 'drinks',
-    available: true,
-  },
-  {
     id: 'D006',
     name: 'Iced Latte',
     price: 5.99,
@@ -535,7 +535,7 @@ export const menuItems: MenuItem[] = [
     price: 6.99,
     category: 'desserts',
     available: true,
-    image: '/images/menu/chocolate-cake.jpg',
+    image: '/images/menu/desserts/chocolate cake.jpg',
   },
   {
     id: 'DS002',
@@ -543,7 +543,7 @@ export const menuItems: MenuItem[] = [
     price: 5.99,
     category: 'desserts',
     available: true,
-    image: '/images/menu/ice-cream.jpg',
+    image: '/images/menu/desserts/ice cream sundae.jpg',
   },
   {
     id: 'DS003',
@@ -551,7 +551,7 @@ export const menuItems: MenuItem[] = [
     price: 7.99,
     category: 'desserts',
     available: true,
-    image: '/images/menu/tiramisu.jpg',
+    image: '/images/menu/desserts/tiramisu.jpg',
   },
   {
     id: 'DS004',
@@ -559,7 +559,7 @@ export const menuItems: MenuItem[] = [
     price: 6.99,
     category: 'desserts',
     available: true,
-    image: '/images/menu/cheesecake.jpg',
+    image: '/images/menu/desserts/cheese cake.jpg',
   },
   {
     id: 'DS005',
@@ -567,6 +567,7 @@ export const menuItems: MenuItem[] = [
     price: 5.49,
     category: 'desserts',
     available: true,
+    image: '/images/menu/desserts/brownies.jpg',
   },
 ];
 

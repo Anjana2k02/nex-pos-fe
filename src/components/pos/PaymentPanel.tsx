@@ -57,21 +57,27 @@ const PaymentPanel = ({
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        p: 2,
+        p: 1.5,
       }}
     >
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-        <Typography variant="h6" fontWeight={700}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
+        <Typography variant="subtitle1" fontWeight={700} fontSize="0.95rem">
           Order Details
         </Typography>
         {items.length > 0 && (
-          <Button size="small" color="error" onClick={onClear}>
+          <Button
+            size="small"
+            color="error"
+            variant="outlined"
+            onClick={onClear}
+            sx={{ py: 0.3, px: 1, fontWeight: 600, fontSize: '0.75rem' }}
+          >
             Clear
           </Button>
         )}
       </Box>
 
-      <Divider sx={{ mb: 2 }} />
+      <Divider sx={{ mb: 1.5 }} />
 
       {items.length === 0 ? (
         <Box
@@ -87,7 +93,7 @@ const PaymentPanel = ({
         </Box>
       ) : (
         <>
-          <List sx={{ flexGrow: 1, overflow: 'auto', mb: 2 }}>
+          <List sx={{ flexGrow: 1, overflow: 'auto', mb: 1.5 }}>
             {items.map((item) => (
               <ListItem
                 key={item.id}
@@ -95,48 +101,68 @@ const PaymentPanel = ({
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'stretch',
-                  mb: 1,
-                  p: 2,
+                  mb: 0.8,
+                  p: 1,
                   backgroundColor: 'background.default',
-                  borderRadius: 2,
+                  borderRadius: 1,
                 }}
               >
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                  <Typography fontWeight={600}>{item.name}</Typography>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.8 }}>
+                  <Typography fontWeight={600} fontSize="0.85rem">{item.name}</Typography>
                   <IconButton
                     size="small"
                     color="error"
                     onClick={() => onRemoveItem?.(item.id)}
+                    sx={{ p: 0.3 }}
                   >
-                    <DeleteIcon fontSize="small" />
+                    <DeleteIcon sx={{ fontSize: 16 }} />
                   </IconButton>
                 </Box>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
                     <IconButton
                       size="small"
                       onClick={() => onUpdateQuantity?.(item.id, item.quantity - 1)}
                       disabled={item.quantity <= 1}
+                      sx={{
+                        p: 0.5,
+                        border: '1px solid',
+                        borderColor: 'divider',
+                        minWidth: 'auto'
+                      }}
                     >
-                      <RemoveIcon fontSize="small" />
+                      <RemoveIcon sx={{ fontSize: 16 }} />
                     </IconButton>
                     <TextField
                       value={item.quantity}
                       size="small"
-                      sx={{ width: 50 }}
+                      sx={{
+                        width: 40,
+                        '& .MuiInputBase-input': {
+                          fontSize: '0.85rem',
+                          fontWeight: 700,
+                          padding: '4px'
+                        }
+                      }}
                       inputProps={{
-                        style: { textAlign: 'center', padding: '4px' },
+                        style: { textAlign: 'center' },
                         readOnly: true,
                       }}
                     />
                     <IconButton
                       size="small"
                       onClick={() => onUpdateQuantity?.(item.id, item.quantity + 1)}
+                      sx={{
+                        p: 0.5,
+                        border: '1px solid',
+                        borderColor: 'divider',
+                        minWidth: 'auto'
+                      }}
                     >
-                      <AddIcon fontSize="small" />
+                      <AddIcon sx={{ fontSize: 16 }} />
                     </IconButton>
                   </Box>
-                  <Typography fontWeight={600} color="primary">
+                  <Typography fontWeight={700} fontSize="0.85rem" color="primary">
                     ${(item.price * item.quantity).toFixed(2)}
                   </Typography>
                 </Box>
@@ -144,31 +170,50 @@ const PaymentPanel = ({
             ))}
           </List>
 
-          <Divider sx={{ mb: 2 }} />
+          <Divider sx={{ mb: 1.5 }} />
 
-          <Box sx={{ mb: 2 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-              <Typography>Subtotal</Typography>
-              <Typography>${subtotal.toFixed(2)}</Typography>
+          <Box sx={{ mb: 1.5 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.8 }}>
+              <Typography fontWeight={600} fontSize="0.85rem">
+                Subtotal
+              </Typography>
+              <Typography fontWeight={600} fontSize="0.85rem">
+                ${subtotal.toFixed(2)}
+              </Typography>
             </Box>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-              <Typography>Tax (10%)</Typography>
-              <Typography>${tax.toFixed(2)}</Typography>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.8 }}>
+              <Typography fontWeight={600} fontSize="0.85rem">
+                Tax (10%)
+              </Typography>
+              <Typography fontWeight={600} fontSize="0.85rem">
+                ${tax.toFixed(2)}
+              </Typography>
             </Box>
             <Divider sx={{ my: 1 }} />
-            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-              <Typography variant="h6" fontWeight={700}>
-                Total
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                bgcolor: 'primary.main',
+                color: 'white',
+                p: 1.2,
+                borderRadius: 1,
+                mt: 1
+              }}
+            >
+              <Typography variant="subtitle1" fontWeight={800} fontSize="1rem">
+                TOTAL
               </Typography>
-              <Typography variant="h5" fontWeight={700} color="primary">
+              <Typography variant="h6" fontWeight={800}>
                 ${total.toFixed(2)}
               </Typography>
             </Box>
           </Box>
 
-          <Divider sx={{ mb: 2 }} />
+          <Divider sx={{ mb: 1.5 }} />
 
-          <Typography variant="subtitle2" fontWeight={600} sx={{ mb: 1 }}>
+          <Typography fontWeight={700} fontSize="0.85rem" sx={{ mb: 1 }}>
             Payment Method
           </Typography>
           <ToggleButtonGroup
@@ -176,28 +221,28 @@ const PaymentPanel = ({
             exclusive
             onChange={(e, value) => value && setPaymentMethod(value)}
             fullWidth
-            sx={{ mb: 2 }}
+            sx={{ mb: 1.5 }}
           >
-            <ToggleButton value="cash">
-              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 1 }}>
-                <Money />
-                <Typography variant="caption" sx={{ mt: 0.5 }}>
+            <ToggleButton value="cash" sx={{ py: 0.8 }}>
+              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                <Money sx={{ fontSize: 20 }} />
+                <Typography variant="caption" fontWeight={600} sx={{ mt: 0.3, fontSize: '0.7rem' }}>
                   Cash
                 </Typography>
               </Box>
             </ToggleButton>
-            <ToggleButton value="card">
-              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 1 }}>
-                <CreditCard />
-                <Typography variant="caption" sx={{ mt: 0.5 }}>
+            <ToggleButton value="card" sx={{ py: 0.8 }}>
+              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                <CreditCard sx={{ fontSize: 20 }} />
+                <Typography variant="caption" fontWeight={600} sx={{ mt: 0.3, fontSize: '0.7rem' }}>
                   Card
                 </Typography>
               </Box>
             </ToggleButton>
-            <ToggleButton value="bank">
-              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 1 }}>
-                <AccountBalance />
-                <Typography variant="caption" sx={{ mt: 0.5 }}>
+            <ToggleButton value="bank" sx={{ py: 0.8 }}>
+              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                <AccountBalance sx={{ fontSize: 20 }} />
+                <Typography variant="caption" fontWeight={600} sx={{ mt: 0.3, fontSize: '0.7rem' }}>
                   Bank
                 </Typography>
               </Box>
@@ -208,9 +253,15 @@ const PaymentPanel = ({
             variant="contained"
             size="large"
             fullWidth
-            startIcon={<Payment />}
+            startIcon={<Payment sx={{ fontSize: 20 }} />}
             onClick={() => onPayment?.(paymentMethod)}
-            sx={{ py: 1.5 }}
+            sx={{
+              py: 1.3,
+              fontSize: '0.9rem',
+              fontWeight: 700,
+              textTransform: 'uppercase',
+              letterSpacing: 0.5
+            }}
           >
             Process Payment
           </Button>

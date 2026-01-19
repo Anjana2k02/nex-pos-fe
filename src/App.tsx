@@ -1,0 +1,58 @@
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { ThemeProvider } from '@mui/material/styles';
+import CssBaseline from '@mui/material/CssBaseline';
+import theme from './theme/theme';
+import { BusinessTypeProvider, useBusinessType } from './context/BusinessTypeContext';
+import LandscapeLayout from './components/layout/LandscapeLayout';
+import TypeSelection from './pages/TypeSelection';
+import POSMain from './pages/POSMain';
+import OrderDetail from './pages/OrderDetail';
+import Kitchen from './pages/Kitchen';
+import Bar from './pages/Bar';
+import Dashboard from './pages/Dashboard';
+import Settings from './pages/Settings';
+
+const ProtectedRoutes = () => {
+  const { businessType, hasKitchen, hasBar } = useBusinessType();
+
+  if (!businessType) {
+    return <Navigate to="/select-type" replace />;
+  }
+
+  // Determine default route based on business type
+  const defaultRoute = businessType === 'grocery' ? '/order/new/cashier' : '/pos';
+
+  return (
+    <Routes>
+      <Route path="/" element={<LandscapeLayout />}>
+        <Route index element={<Navigate to={defaultRoute} replace />} />
+        <Route path="pos" element={<POSMain />} />
+        <Route path="order/:id" element={<OrderDetail />} />
+        <Route path="order/new/:type" element={<OrderDetail />} />
+        <Route path="table/:id" element={<OrderDetail />} />
+        {hasKitchen && <Route path="kitchen" element={<Kitchen />} />}
+        {hasBar && <Route path="bar" element={<Bar />} />}
+        <Route path="dashboard" element={<Dashboard />} />
+        <Route path="settings" element={<Settings />} />
+      </Route>
+    </Routes>
+  );
+};
+
+function App() {
+  return (
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <BusinessTypeProvider>
+        <Router>
+          <Routes>
+            <Route path="/select-type" element={<TypeSelection />} />
+            <Route path="/*" element={<ProtectedRoutes />} />
+          </Routes>
+        </Router>
+      </BusinessTypeProvider>
+    </ThemeProvider>
+  );
+}
+
+export default App;

@@ -35,6 +35,9 @@ interface PaymentPanelProps {
   onRemoveItem?: (id: string) => void;
   onPayment?: (method: string) => void;
   onClear?: () => void;
+  onCheckout?: () => void;
+  orderType?: 'walking' | 'delivery' | 'table' | 'grocery';
+  isOccupiedTable?: boolean;
 }
 
 const PaymentPanel = ({
@@ -43,8 +46,17 @@ const PaymentPanel = ({
   onRemoveItem,
   onPayment,
   onClear,
+  onCheckout,
+  orderType = 'table',
+  isOccupiedTable = false,
 }: PaymentPanelProps) => {
   const [paymentMethod, setPaymentMethod] = useState('cash');
+
+  // Determine if payment is required before placing order
+  const requiresPayment = orderType === 'walking' || orderType === 'delivery';
+
+  // Determine if this is closing a bill for an occupied table
+  const isClosingBill = isOccupiedTable;
 
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const tax = subtotal * 0.1;
@@ -213,58 +225,90 @@ const PaymentPanel = ({
 
           <Divider sx={{ mb: 1.5 }} />
 
-          <Typography fontWeight={700} fontSize="0.85rem" sx={{ mb: 1 }}>
-            Payment Method
-          </Typography>
-          <ToggleButtonGroup
-            value={paymentMethod}
-            exclusive
-            onChange={(e, value) => value && setPaymentMethod(value)}
-            fullWidth
-            sx={{ mb: 1.5 }}
-          >
-            <ToggleButton value="cash" sx={{ py: 0.8 }}>
-              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <Money sx={{ fontSize: 20 }} />
-                <Typography variant="caption" fontWeight={600} sx={{ mt: 0.3, fontSize: '0.7rem' }}>
-                  Cash
-                </Typography>
-              </Box>
-            </ToggleButton>
-            <ToggleButton value="card" sx={{ py: 0.8 }}>
-              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <CreditCard sx={{ fontSize: 20 }} />
-                <Typography variant="caption" fontWeight={600} sx={{ mt: 0.3, fontSize: '0.7rem' }}>
-                  Card
-                </Typography>
-              </Box>
-            </ToggleButton>
-            <ToggleButton value="bank" sx={{ py: 0.8 }}>
-              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <AccountBalance sx={{ fontSize: 20 }} />
-                <Typography variant="caption" fontWeight={600} sx={{ mt: 0.3, fontSize: '0.7rem' }}>
-                  Bank
-                </Typography>
-              </Box>
-            </ToggleButton>
-          </ToggleButtonGroup>
+          {(requiresPayment || isClosingBill) && orderType !== 'grocery' && (
+            <>
+              <Typography fontWeight={700} fontSize="0.85rem" sx={{ mb: 1 }}>
+                Payment Method
+              </Typography>
+              <ToggleButtonGroup
+                value={paymentMethod}
+                exclusive
+                onChange={(e, value) => value && setPaymentMethod(value)}
+                fullWidth
+                sx={{ mb: 1.5 }}
+              >
+                <ToggleButton value="cash" sx={{ py: 0.8 }}>
+                  <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                    <Money sx={{ fontSize: 20 }} />
+                    <Typography variant="caption" fontWeight={600} sx={{ mt: 0.3, fontSize: '0.7rem' }}>
+                      Cash
+                    </Typography>
+                  </Box>
+                </ToggleButton>
+                <ToggleButton value="card" sx={{ py: 0.8 }}>
+                  <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                    <CreditCard sx={{ fontSize: 20 }} />
+                    <Typography variant="caption" fontWeight={600} sx={{ mt: 0.3, fontSize: '0.7rem' }}>
+                      Card
+                    </Typography>
+                  </Box>
+                </ToggleButton>
+                <ToggleButton value="bank" sx={{ py: 0.8 }}>
+                  <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                    <AccountBalance sx={{ fontSize: 20 }} />
+                    <Typography variant="caption" fontWeight={600} sx={{ mt: 0.3, fontSize: '0.7rem' }}>
+                      Bank
+                    </Typography>
+                  </Box>
+                </ToggleButton>
+              </ToggleButtonGroup>
+            </>
+          )}
 
-          <Button
-            variant="contained"
-            size="large"
-            fullWidth
-            startIcon={<Payment sx={{ fontSize: 20 }} />}
-            onClick={() => onPayment?.(paymentMethod)}
-            sx={{
-              py: 1.3,
-              fontSize: '0.9rem',
-              fontWeight: 700,
-              textTransform: 'uppercase',
-              letterSpacing: 0.5
-            }}
-          >
-            Process Payment
-          </Button>
+          {orderType === 'grocery' ? (
+            <Button
+              variant="contained"
+              size="large"
+              fullWidth
+              startIcon={<Payment sx={{ fontSize: 20 }} />}
+              onClick={() => onCheckout?.()}
+              sx={{
+                py: 1.3,
+                fontSize: '0.9rem',
+                fontWeight: 700,
+                textTransform: 'uppercase',
+                letterSpacing: 0.5
+              }}
+            >
+              Checkout
+            </Button>
+          ) : (
+            <Button
+              variant="contained"
+              size="large"
+              fullWidth
+              startIcon={<Payment sx={{ fontSize: 20 }} />}
+              onClick={() => {
+                if (isClosingBill) {
+                  // For occupied tables, pass the selected payment method
+                  onPayment?.(paymentMethod);
+                } else if (requiresPayment) {
+                  onPayment?.(paymentMethod);
+                } else {
+                  onPayment?.('deferred');
+                }
+              }}
+              sx={{
+                py: 1.3,
+                fontSize: '0.9rem',
+                fontWeight: 700,
+                textTransform: 'uppercase',
+                letterSpacing: 0.5
+              }}
+            >
+              {isClosingBill ? 'Complete Payment' : requiresPayment ? 'Process Payment' : 'Place Order'}
+            </Button>
+          )}
         </>
       )}
     </Paper>

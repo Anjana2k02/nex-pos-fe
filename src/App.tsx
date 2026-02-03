@@ -11,6 +11,10 @@ import Kitchen from './pages/Kitchen';
 import Bar from './pages/Bar';
 import Dashboard from './pages/Dashboard';
 import Settings from './pages/Settings';
+import PosCheckoutScreen from './pages/PosCheckoutScreen';
+import ReceiptScreen from './pages/ReceiptScreen';
+import DiscountList from './components/settings/DiscountList';
+import AddEditDiscount from './components/settings/AddEditDiscount';
 
 const ProtectedRoutes = () => {
   const { businessType, hasKitchen, hasBar } = useBusinessType();
@@ -34,6 +38,11 @@ const ProtectedRoutes = () => {
         {hasBar && <Route path="bar" element={<Bar />} />}
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="settings" element={<Settings />} />
+        <Route path="settings/discounts" element={<DiscountList />} />
+        <Route path="settings/discounts/new" element={<AddEditDiscount />} />
+        <Route path="settings/discounts/edit/:id" element={<AddEditDiscount />} />
+        <Route path="pos-checkout" element={<PosCheckoutScreen />} />
+        <Route path="receipt" element={<ReceiptScreen />} />
       </Route>
     </Routes>
   );
@@ -46,6 +55,7 @@ function App() {
       <BusinessTypeProvider>
         <Router>
           <Routes>
+            <Route path="/" element={<Navigate to="/select-type" replace />} />
             <Route path="/select-type" element={<TypeSelection />} />
             <Route path="/*" element={<ProtectedRoutes />} />
           </Routes>

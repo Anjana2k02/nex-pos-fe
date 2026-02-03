@@ -1,3 +1,12 @@
+// Delivery partners
+export const deliveryPartners = ['Talabat', 'Deliveroo', 'Careem FOOD', 'Zomato'] as const;
+
+// Helper function to get a random delivery partner
+const getRandomDeliveryPartner = () => {
+  const randomIndex = Math.floor(Math.random() * deliveryPartners.length);
+  return deliveryPartners[randomIndex];
+};
+
 export const walkingOrders = [
   {
     id: 'W001',
@@ -33,6 +42,7 @@ export const deliveryOrders = [
     total: 78.90,
     time: '8 mins ago',
     status: 'preparing' as const,
+    deliveryPartner: getRandomDeliveryPartner(),
   },
   {
     id: 'D002',
@@ -41,6 +51,7 @@ export const deliveryOrders = [
     total: 62.50,
     time: '12 mins ago',
     status: 'ready' as const,
+    deliveryPartner: getRandomDeliveryPartner(),
   },
   {
     id: 'D003',
@@ -49,6 +60,7 @@ export const deliveryOrders = [
     total: 45.00,
     time: '20 mins ago',
     status: 'pending' as const,
+    deliveryPartner: getRandomDeliveryPartner(),
   },
 ];
 
@@ -596,4 +608,121 @@ export const categories: Category[] = [
   { id: 'pizza', name: 'Pizza' },
   { id: 'drinks', name: 'Drinks' },
   { id: 'desserts', name: 'Desserts' },
+];
+
+// Mock existing orders for occupied tables
+export interface TableOrderItem {
+  id: string;
+  name: string;
+  price: number;
+  quantity: number;
+  customization?: {
+    size?: string;
+    toppings?: string[];
+  };
+}
+
+export interface TableOrder {
+  tableId: string;
+  items: TableOrderItem[];
+}
+
+// Existing orders for occupied tables (T2, T6, T11, T15)
+export const tableOrders: TableOrder[] = [
+  {
+    tableId: 'T2',
+    items: [
+      {
+        id: 'RC004',
+        name: 'Chicken Curry with Rice',
+        price: 12.99,
+        quantity: 2,
+      },
+      {
+        id: 'D001',
+        name: 'Coca Cola',
+        price: 3.99,
+        quantity: 2,
+      },
+    ],
+  },
+  {
+    tableId: 'T6',
+    items: [
+      {
+        id: 'P001',
+        name: 'Margherita Pizza (Regular)',
+        price: 16.99,
+        quantity: 1,
+        customization: {
+          size: 'Regular',
+          toppings: ['Cheese', 'Onion'],
+        },
+      },
+      {
+        id: 'S001',
+        name: 'Caesar Salad',
+        price: 9.99,
+        quantity: 2,
+      },
+      {
+        id: 'D003',
+        name: 'Cappuccino',
+        price: 4.99,
+        quantity: 2,
+      },
+    ],
+  },
+  {
+    tableId: 'T11',
+    items: [
+      {
+        id: 'N003',
+        name: 'Chicken Fried Noodles (Large)',
+        price: 15.99,
+        quantity: 1,
+        customization: {
+          size: 'Large',
+        },
+      },
+      {
+        id: 'S002',
+        name: 'Buffalo Wings',
+        price: 12.99,
+        quantity: 1,
+      },
+      {
+        id: 'D002',
+        name: 'Fresh Orange Juice',
+        price: 5.99,
+        quantity: 2,
+      },
+    ],
+  },
+  {
+    tableId: 'T15',
+    items: [
+      {
+        id: 'P002',
+        name: 'Pepperoni Pizza (Small)',
+        price: 14.99,
+        quantity: 1,
+        customization: {
+          size: 'Small',
+        },
+      },
+      {
+        id: 'DS001',
+        name: 'Chocolate Cake',
+        price: 6.99,
+        quantity: 1,
+      },
+      {
+        id: 'D006',
+        name: 'Iced Latte',
+        price: 5.99,
+        quantity: 2,
+      },
+    ],
+  },
 ];

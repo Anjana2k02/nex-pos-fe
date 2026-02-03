@@ -1,12 +1,13 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Box, Typography, Grid, IconButton } from '@mui/material';
 import { ArrowBack } from '@mui/icons-material';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import MenuItemCard from '../components/pos/MenuItemCard';
 import PaymentPanel from '../components/pos/PaymentPanel';
 import CustomizationDialog from '../components/pos/CustomizationDialog';
 import CategoryPanel from '../components/pos/CategoryPanel';
-import { menuItems, categories, MenuItem } from '../data/posData';
+import BillPopup from '../components/pos/BillPopup';
+import { menuItems, categories, MenuItem, tableOrders, rooms, deliveryOrders } from '../data/posData';
 
 interface OrderItem {
   id: string;
@@ -21,12 +22,49 @@ interface OrderItem {
 
 const OrderDetail = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { id, type } = useParams();
+
+  // Get items from navigation state (when returning from checkout)
+  const stateItems = (location.state as { items?: OrderItem[] })?.items;
+
   const [selectedCategory, setSelectedCategory] = useState<string | null>('all');
   const [selectedSubCategory, setSelectedSubCategory] = useState<string | null>(null);
-  const [orderItems, setOrderItems] = useState<OrderItem[]>([]);
+  const [orderItems, setOrderItems] = useState<OrderItem[]>(stateItems || []);
   const [customizationDialogOpen, setCustomizationDialogOpen] = useState(false);
   const [selectedMenuItem, setSelectedMenuItem] = useState<MenuItem | null>(null);
+  const [isOccupiedTable, setIsOccupiedTable] = useState(false);
+  const [billPopupOpen, setBillPopupOpen] = useState(false);
+  const [billData, setBillData] = useState<{
+    orderNumber: string;
+    orderType: 'dining' | 'takeaway' | 'delivery';
+    paymentMethod: string;
+    deliveryPartner?: string;
+    tableInfo?: string;
+  } | null>(null);
+
+  // Load existing orders for occupied tables and check table status
+  useEffect(() => {
+    if (id && !type) {
+      // This is a table order (has ID but no type like 'walking' or 'delivery')
+
+      // Check if table is occupied
+      const table = rooms
+        .flatMap((room) => room.tables)
+        .find((t) => t.id === id);
+
+      if (table?.status === 'occupied') {
+        setIsOccupiedTable(true);
+        // Load existing orders for occupied tables
+        const existingOrder = tableOrders.find((order) => order.tableId === id);
+        if (existingOrder) {
+          setOrderItems(existingOrder.items);
+        }
+      } else {
+        setIsOccupiedTable(false);
+      }
+    }
+  }, [id, type]);
 
   // Filter menu items based on selected category and subcategory
   const filteredMenuItems = menuItems.filter((item) => {
@@ -143,7 +181,42 @@ const OrderDetail = () => {
   };
 
   const handlePayment = (method: string) => {
-    alert(`Payment processed with ${method}`);
+    // Generate order number based on type
+    let orderNumber = '';
+    let orderType: 'dining' | 'takeaway' | 'delivery' = 'dining';
+    let deliveryPartner: string | undefined;
+    let tableInfo: string | undefined;
+
+    if (type === 'walking') {
+      orderNumber = `#TW${Math.floor(Math.random() * 9000) + 1000}`;
+      orderType = 'takeaway';
+    } else if (type === 'delivery') {
+      orderNumber = `#DL${Math.floor(Math.random() * 9000) + 1000}`;
+      orderType = 'delivery';
+      // Get a random delivery partner
+      const partners = ['Talabat', 'Deliveroo', 'Careem FOOD', 'Zomato'];
+      deliveryPartner = partners[Math.floor(Math.random() * partners.length)];
+    } else {
+      orderNumber = `#TB${id}${Math.floor(Math.random() * 900) + 100}`;
+      orderType = 'dining';
+      tableInfo = id || '';
+    }
+
+    // Set bill data
+    setBillData({
+      orderNumber,
+      orderType,
+      paymentMethod: method === 'deferred' ? 'Pending' : method,
+      deliveryPartner,
+      tableInfo,
+    });
+
+    // Show bill popup
+    setBillPopupOpen(true);
+  };
+
+  const handleBillClose = () => {
+    setBillPopupOpen(false);
     navigate('/pos');
   };
 
@@ -154,7 +227,13 @@ const OrderDetail = () => {
   const getTitle = () => {
     if (type === 'walking') return 'New Walking Order';
     if (type === 'delivery') return 'New Delivery Order';
+    if (type === 'cashier') return 'New Grocery Order';
     return id ? `Table ${id}` : 'Order Details';
+  };
+
+  const handleCheckout = () => {
+    // Navigate to PosCheckoutScreen with order items
+    navigate('/pos-checkout', { state: { items: orderItems } });
   };
 
   return (
@@ -256,6 +335,9 @@ const OrderDetail = () => {
               onRemoveItem={handleRemoveItem}
               onPayment={handlePayment}
               onClear={handleClear}
+              onCheckout={handleCheckout}
+              orderType={type === 'cashier' ? 'grocery' : type === 'walking' || type === 'delivery' ? type : 'table'}
+              isOccupiedTable={isOccupiedTable}
             />
           </Box>
         </Box>
@@ -267,6 +349,19 @@ const OrderDetail = () => {
         onClose={() => setCustomizationDialogOpen(false)}
         onAdd={handleCustomizedItemAdd}
       />
+
+      {billData && (
+        <BillPopup
+          open={billPopupOpen}
+          onClose={handleBillClose}
+          orderNumber={billData.orderNumber}
+          orderType={billData.orderType}
+          items={orderItems}
+          paymentMethod={billData.paymentMethod}
+          deliveryPartner={billData.deliveryPartner}
+          tableInfo={billData.tableInfo}
+        />
+      )}
     </Box>
   );
 };

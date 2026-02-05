@@ -14,6 +14,8 @@ import {
   CheckCircle,
   HourglassEmpty,
   Restaurant,
+  Notifications,
+  RocketLaunch,
 } from '@mui/icons-material';
 import { KitchenBarOrder, OrderStatus } from '../../data/kitchenBarData';
 
@@ -22,27 +24,52 @@ interface KitchenBarOrderCardProps {
   onStatusChange: (orderId: string, newStatus: OrderStatus) => void;
 }
 
+// Dubai Standard 5-State Machine for KOT/BOT
 const statusConfig = {
-  not_started: {
-    label: 'Not Started',
+  new: {
+    label: 'New',
     color: 'error' as const,
+    icon: <Notifications />,
+    nextStatus: 'acknowledged' as OrderStatus,
+    nextLabel: 'Acknowledge',
+    borderColor: 'error.main',
+    buttonColor: 'info.main',
+  },
+  acknowledged: {
+    label: 'Acknowledged',
+    color: 'info' as const,
     icon: <HourglassEmpty />,
     nextStatus: 'preparing' as OrderStatus,
     nextLabel: 'Start Preparing',
+    borderColor: 'info.main',
+    buttonColor: 'warning.main',
   },
   preparing: {
     label: 'Preparing',
     color: 'warning' as const,
     icon: <Restaurant />,
-    nextStatus: 'ready' as OrderStatus,
-    nextLabel: 'Mark Ready',
+    nextStatus: 'bump' as OrderStatus,
+    nextLabel: 'Ready to Bump',
+    borderColor: 'warning.main',
+    buttonColor: 'secondary.main',
   },
-  ready: {
-    label: 'Ready to Serve',
+  bump: {
+    label: 'Bump',
+    color: 'secondary' as const,
+    icon: <RocketLaunch />,
+    nextStatus: 'served' as OrderStatus,
+    nextLabel: 'Mark Served',
+    borderColor: 'secondary.main',
+    buttonColor: 'success.main',
+  },
+  served: {
+    label: 'Served',
     color: 'success' as const,
     icon: <CheckCircle />,
     nextStatus: null,
     nextLabel: null,
+    borderColor: 'success.main',
+    buttonColor: null,
   },
 };
 
@@ -68,12 +95,7 @@ const KitchenBarOrderCard = ({ order, onStatusChange }: KitchenBarOrderCardProps
         display: 'flex',
         flexDirection: 'column',
         border: 2,
-        borderColor:
-          order.status === 'not_started'
-            ? 'error.main'
-            : order.status === 'preparing'
-            ? 'warning.main'
-            : 'success.main',
+        borderColor: currentStatus.borderColor,
       }}
     >
       <CardContent sx={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
@@ -145,18 +167,16 @@ const KitchenBarOrderCard = ({ order, onStatusChange }: KitchenBarOrderCardProps
 
         {/* Action Button - Pushed to bottom */}
         <Box sx={{ mt: 'auto' }}>
-          {currentStatus.nextStatus && (
+          {currentStatus.nextStatus && currentStatus.buttonColor && (
             <Button
               variant="contained"
               fullWidth
               size="large"
               onClick={handleStatusChange}
               sx={{
-                backgroundColor:
-                  order.status === 'not_started' ? 'warning.main' : 'success.main',
+                backgroundColor: currentStatus.buttonColor,
                 '&:hover': {
-                  backgroundColor:
-                    order.status === 'not_started' ? 'warning.dark' : 'success.dark',
+                  opacity: 0.9,
                 },
               }}
             >
@@ -164,14 +184,14 @@ const KitchenBarOrderCard = ({ order, onStatusChange }: KitchenBarOrderCardProps
             </Button>
           )}
 
-          {order.status === 'ready' && (
+          {order.status === 'served' && (
             <Typography
               variant="body2"
               align="center"
               color="success.main"
               fontWeight={700}
             >
-              Ready for Service!
+              Order Served!
             </Typography>
           )}
         </Box>

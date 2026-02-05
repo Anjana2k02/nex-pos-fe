@@ -9,6 +9,7 @@ import {
   Box,
   Typography,
   Divider,
+  alpha,
 } from '@mui/material';
 import {
   Dashboard as DashboardIcon,
@@ -48,7 +49,7 @@ const Sidebar = () => {
         '& .MuiDrawer-paper': {
           width: drawerWidth,
           boxSizing: 'border-box',
-          backgroundColor: '#FFFFFF',
+          backgroundColor: 'background.paper',
         },
       }}
     >
@@ -79,9 +80,9 @@ const Sidebar = () => {
                     color: 'white',
                   },
                 },
-                '&:hover': {
-                  backgroundColor: 'rgba(255, 107, 53, 0.08)',
-                },
+                '&:hover': (theme) => ({
+                  backgroundColor: alpha(theme.palette.primary.main, 0.08),
+                }),
               }}
             >
               <ListItemIcon

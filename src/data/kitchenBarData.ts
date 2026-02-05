@@ -1,4 +1,6 @@
-export type OrderStatus = 'not_started' | 'preparing' | 'ready';
+// Dubai Standard 5-State Machine for KOT/BOT
+// Essential for analytics and accountability
+export type OrderStatus = 'new' | 'acknowledged' | 'preparing' | 'bump' | 'served';
 
 export interface OrderItemDetail {
   id: string;
@@ -32,7 +34,7 @@ export const allOrders: KitchenBarOrder[] = [
       { id: '3', name: 'Coca Cola', quantity: 2, category: 'Drinks' },
       { id: '4', name: 'Fresh Orange Juice', quantity: 1, category: 'Drinks' },
     ],
-    status: 'not_started',
+    status: 'new',
     time: '2 mins ago',
     createdAt: new Date(),
   },
@@ -73,7 +75,7 @@ export const allOrders: KitchenBarOrder[] = [
       { id: '12', name: 'Grilled Salmon', quantity: 1, category: 'Main' },
       { id: '13', name: 'Iced Latte', quantity: 2, category: 'Drinks' },
     ],
-    status: 'ready',
+    status: 'bump',
     time: '18 mins ago',
     createdAt: new Date(),
   },
@@ -86,7 +88,7 @@ export const allOrders: KitchenBarOrder[] = [
       { id: '15', name: 'Buffalo Wings', quantity: 1, category: 'Starters' },
       { id: '16', name: 'Coca Cola', quantity: 4, category: 'Drinks' },
     ],
-    status: 'not_started',
+    status: 'acknowledged',
     time: '5 mins ago',
     createdAt: new Date(),
   },
@@ -99,7 +101,7 @@ export const allOrders: KitchenBarOrder[] = [
       { id: '17', name: 'Green Tea', quantity: 2, category: 'Drinks' },
       { id: '18', name: 'Cappuccino', quantity: 1, category: 'Drinks' },
     ],
-    status: 'not_started',
+    status: 'new',
     time: '3 mins ago',
     createdAt: new Date(),
   },

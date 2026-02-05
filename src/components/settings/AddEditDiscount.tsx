@@ -28,8 +28,12 @@ import {
   Radio,
   RadioGroup,
 } from '@mui/material';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+import { format } from 'date-fns';
 import { ArrowBack as ArrowBackIcon } from '@mui/icons-material';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import {
   DiscountType,
   discountTypes,
@@ -147,10 +151,35 @@ const initialFormData: DiscountFormData = {
 
 const AddEditDiscount = () => {
   const navigate = useNavigate();
-  const { id } = useParams<{ id: string }>();
+  const location = useLocation();
+  const { id, type: typeParam } = useParams<{ id?: string; type?: string }>();
   const isEditMode = Boolean(id);
 
-  const [formData, setFormData] = useState<DiscountFormData>(initialFormData);
+  const sectionCardSx = {
+    p: 2,
+    backgroundColor: 'grey.50',
+    borderRadius: 1.5,
+    border: '1px solid',
+    borderColor: 'divider',
+  };
+
+  const toDateValue = (value: string) => (value ? new Date(`${value}T00:00:00`) : null);
+  const toDateString = (value: Date | null) => (value ? format(value, 'yyyy-MM-dd') : '');
+
+  // Support pre-selected type from navigation state (when adding from a category)
+  const preselectedType = (location.state as { preselectedType?: DiscountType })?.preselectedType;
+  const preselectedTypeFromUrl = discountTypes.find((type) => type.value === typeParam)?.value as
+    | DiscountType
+    | undefined;
+
+  const [formData, setFormData] = useState<DiscountFormData>({
+    ...initialFormData,
+    ...(preselectedTypeFromUrl && !isEditMode
+      ? { type: preselectedTypeFromUrl }
+      : preselectedType && !isEditMode
+        ? { type: preselectedType }
+        : {}),
+  });
   const [errors, setErrors] = useState<FormErrors>({});
 
   // Filter out 'all' category since it's not a real category
@@ -203,6 +232,12 @@ const AddEditDiscount = () => {
       }
     }
   }, [id, isEditMode]);
+
+  useEffect(() => {
+    if (!isEditMode && preselectedTypeFromUrl && formData.type !== preselectedTypeFromUrl) {
+      setFormData((prev) => ({ ...prev, type: preselectedTypeFromUrl }));
+    }
+  }, [formData.type, isEditMode, preselectedTypeFromUrl]);
 
   const handleChange = <K extends keyof DiscountFormData>(
     field: K,
@@ -450,7 +485,7 @@ const AddEditDiscount = () => {
   };
 
   const renderPercentageSection = () => (
-    <Box sx={{ p: 2, backgroundColor: 'grey.50', borderRadius: 1 }}>
+    <Box sx={sectionCardSx}>
       <Typography variant="subtitle2" gutterBottom fontWeight={600}>
         Percentage Discount Settings
       </Typography>
@@ -464,18 +499,19 @@ const AddEditDiscount = () => {
         onChange={(e) => handleChange('percentageValue', Number(e.target.value))}
         error={Boolean(errors.percentageValue)}
         helperText={errors.percentageValue || 'Enter a value between 0 and 100'}
+        size="small"
+        fullWidth
         InputProps={{
           endAdornment: <InputAdornment position="end">%</InputAdornment>,
           inputProps: { min: 0, max: 100 },
         }}
-        sx={{ width: 200 }}
         required
       />
     </Box>
   );
 
   const renderFixedAmountSection = () => (
-    <Box sx={{ p: 2, backgroundColor: 'grey.50', borderRadius: 1 }}>
+    <Box sx={sectionCardSx}>
       <Typography variant="subtitle2" gutterBottom fontWeight={600}>
         Fixed Amount Discount Settings
       </Typography>
@@ -489,18 +525,19 @@ const AddEditDiscount = () => {
         onChange={(e) => handleChange('fixedAmount', Number(e.target.value))}
         error={Boolean(errors.fixedAmount)}
         helperText={errors.fixedAmount || 'Enter an amount greater than 0'}
+        size="small"
+        fullWidth
         InputProps={{
           startAdornment: <InputAdornment position="start">$</InputAdornment>,
           inputProps: { min: 0.01, step: 0.01 },
         }}
-        sx={{ width: 200 }}
         required
       />
     </Box>
   );
 
   const renderItemLevelSection = () => (
-    <Box sx={{ p: 2, backgroundColor: 'grey.50', borderRadius: 1 }}>
+    <Box sx={sectionCardSx}>
       <Typography variant="subtitle2" gutterBottom fontWeight={600}>
         Item-Level Discount Settings
       </Typography>
@@ -508,7 +545,7 @@ const AddEditDiscount = () => {
         This discount will apply only to the selected items.
       </Typography>
 
-      <Grid container spacing={3}>
+      <Grid container spacing={2}>
         <Grid item xs={12} md={6}>
           <Box sx={{ mb: 2 }}>
             <Typography variant="body2" fontWeight={500} sx={{ mb: 1 }}>
@@ -542,13 +579,14 @@ const AddEditDiscount = () => {
                 ? 'Enter a value between 0 and 100'
                 : 'Enter an amount greater than 0')
             }
+            size="small"
+            fullWidth
             InputProps={{
               ...(formData.itemDiscountValueType === 'percentage'
                 ? { endAdornment: <InputAdornment position="end">%</InputAdornment> }
                 : { startAdornment: <InputAdornment position="start">$</InputAdornment> }),
               inputProps: { min: 0, ...(formData.itemDiscountValueType === 'percentage' ? { max: 100 } : { step: 0.01 }) },
             }}
-            sx={{ width: 200 }}
             required
           />
         </Grid>
@@ -582,7 +620,7 @@ const AddEditDiscount = () => {
           <Paper
             variant="outlined"
             sx={{
-              maxHeight: 250,
+              maxHeight: 200,
               overflow: 'auto',
               borderColor: errors.selectedItemIds ? 'error.main' : 'divider',
             }}
@@ -616,7 +654,7 @@ const AddEditDiscount = () => {
   );
 
   const renderCategorySection = () => (
-    <Box sx={{ p: 2, backgroundColor: 'grey.50', borderRadius: 1 }}>
+    <Box sx={sectionCardSx}>
       <Typography variant="subtitle2" gutterBottom fontWeight={600}>
         Category Discount Settings
       </Typography>
@@ -624,13 +662,14 @@ const AddEditDiscount = () => {
         This discount will apply to all items in the selected category.
       </Typography>
 
-      <Grid container spacing={3}>
+      <Grid container spacing={2}>
         <Grid item xs={12} md={6}>
           <FormControl fullWidth error={Boolean(errors.categoryId)} sx={{ mb: 2 }}>
             <InputLabel>Select Category</InputLabel>
             <Select
               value={formData.categoryId}
               label="Select Category"
+              size="small"
               onChange={(e) => handleChange('categoryId', e.target.value)}
             >
               {availableCategories.map((category) => (
@@ -674,13 +713,14 @@ const AddEditDiscount = () => {
                 ? 'Enter a value between 0 and 100'
                 : 'Enter an amount greater than 0')
             }
+            size="small"
+            fullWidth
             InputProps={{
               ...(formData.categoryDiscountValueType === 'percentage'
                 ? { endAdornment: <InputAdornment position="end">%</InputAdornment> }
                 : { startAdornment: <InputAdornment position="start">$</InputAdornment> }),
               inputProps: { min: 0, ...(formData.categoryDiscountValueType === 'percentage' ? { max: 100 } : { step: 0.01 }) },
             }}
-            sx={{ width: 200 }}
             required
           />
         </Grid>
@@ -717,7 +757,7 @@ const AddEditDiscount = () => {
   );
 
   const renderBOGOSection = () => (
-    <Box sx={{ p: 2, backgroundColor: 'grey.50', borderRadius: 1 }}>
+    <Box sx={sectionCardSx}>
       <Typography variant="subtitle2" gutterBottom fontWeight={600}>
         BOGO (Buy One Get One) Settings
       </Typography>
@@ -725,32 +765,38 @@ const AddEditDiscount = () => {
         Configure buy X get Y promotions. The cheapest eligible item will be discounted.
       </Typography>
 
-      <Grid container spacing={3}>
+      <Grid container spacing={2}>
         <Grid item xs={12} md={6}>
-          <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
-            <TextField
-              label="Buy Quantity"
-              type="number"
-              value={formData.bogoBuyQuantity}
-              onChange={(e) => handleChange('bogoBuyQuantity', Number(e.target.value))}
-              error={Boolean(errors.bogoBuyQuantity)}
-              helperText={errors.bogoBuyQuantity}
-              InputProps={{ inputProps: { min: 1 } }}
-              sx={{ width: 130 }}
-              required
-            />
-            <TextField
-              label="Get Quantity"
-              type="number"
-              value={formData.bogoGetQuantity}
-              onChange={(e) => handleChange('bogoGetQuantity', Number(e.target.value))}
-              error={Boolean(errors.bogoGetQuantity)}
-              helperText={errors.bogoGetQuantity}
-              InputProps={{ inputProps: { min: 1 } }}
-              sx={{ width: 130 }}
-              required
-            />
-          </Box>
+          <Grid container spacing={2} sx={{ mb: 2 }}>
+            <Grid item xs={6}>
+              <TextField
+                label="Buy Quantity"
+                type="number"
+                value={formData.bogoBuyQuantity}
+                onChange={(e) => handleChange('bogoBuyQuantity', Number(e.target.value))}
+                error={Boolean(errors.bogoBuyQuantity)}
+                helperText={errors.bogoBuyQuantity}
+                InputProps={{ inputProps: { min: 1 } }}
+                size="small"
+                fullWidth
+                required
+              />
+            </Grid>
+            <Grid item xs={6}>
+              <TextField
+                label="Get Quantity"
+                type="number"
+                value={formData.bogoGetQuantity}
+                onChange={(e) => handleChange('bogoGetQuantity', Number(e.target.value))}
+                error={Boolean(errors.bogoGetQuantity)}
+                helperText={errors.bogoGetQuantity}
+                InputProps={{ inputProps: { min: 1 } }}
+                size="small"
+                fullWidth
+                required
+              />
+            </Grid>
+          </Grid>
 
           <Box sx={{ mb: 2 }}>
             <Typography variant="body2" fontWeight={500} sx={{ mb: 1 }}>
@@ -763,11 +809,12 @@ const AddEditDiscount = () => {
               onChange={(e) => handleChange('bogoDiscountPercentage', Number(e.target.value))}
               error={Boolean(errors.bogoDiscountPercentage)}
               helperText={errors.bogoDiscountPercentage || '100% = Free, or partial discount'}
+              size="small"
+              fullWidth
               InputProps={{
                 endAdornment: <InputAdornment position="end">%</InputAdornment>,
                 inputProps: { min: 0, max: 100 },
               }}
-              sx={{ width: 200 }}
               required
             />
           </Box>
@@ -797,6 +844,7 @@ const AddEditDiscount = () => {
               <Select
                 value={formData.bogoSelectedItemId}
                 label="Select Item"
+                size="small"
                 onChange={(e) => handleChange('bogoSelectedItemId', e.target.value)}
               >
                 {menuItems.map((item) => (
@@ -815,6 +863,7 @@ const AddEditDiscount = () => {
               <Select
                 value={formData.bogoCategoryId}
                 label="Select Category"
+                size="small"
                 onChange={(e) => handleChange('bogoCategoryId', e.target.value)}
               >
                 {availableCategories.map((category) => (
@@ -828,7 +877,7 @@ const AddEditDiscount = () => {
           )}
 
           {(formData.bogoSelectedItemId || formData.bogoCategoryId) && (
-            <Box sx={{ mt: 2, p: 2, backgroundColor: 'primary.50', borderRadius: 1 }}>
+            <Box sx={{ mt: 2, p: 2, backgroundColor: 'primary.50', borderRadius: 1.5 }}>
               <Typography variant="body2" fontWeight={500}>
                 Preview:
               </Typography>
@@ -850,7 +899,7 @@ const AddEditDiscount = () => {
   );
 
   const renderHappyHourSection = () => (
-    <Box sx={{ p: 2, backgroundColor: 'grey.50', borderRadius: 1 }}>
+    <Box sx={sectionCardSx}>
       <Typography variant="subtitle2" gutterBottom fontWeight={600}>
         Happy Hour Settings
       </Typography>
@@ -858,32 +907,38 @@ const AddEditDiscount = () => {
         This discount is automatically active only during the specified time range each day.
       </Typography>
 
-      <Grid container spacing={3}>
+      <Grid container spacing={2}>
         <Grid item xs={12} md={6}>
-          <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
-            <TextField
-              label="Start Time"
-              type="time"
-              value={formData.happyHourStartTime}
-              onChange={(e) => handleChange('happyHourStartTime', e.target.value)}
-              error={Boolean(errors.happyHourStartTime)}
-              helperText={errors.happyHourStartTime}
-              InputLabelProps={{ shrink: true }}
-              sx={{ width: 150 }}
-              required
-            />
-            <TextField
-              label="End Time"
-              type="time"
-              value={formData.happyHourEndTime}
-              onChange={(e) => handleChange('happyHourEndTime', e.target.value)}
-              error={Boolean(errors.happyHourEndTime)}
-              helperText={errors.happyHourEndTime}
-              InputLabelProps={{ shrink: true }}
-              sx={{ width: 150 }}
-              required
-            />
-          </Box>
+          <Grid container spacing={2} sx={{ mb: 2 }}>
+            <Grid item xs={6}>
+              <TextField
+                label="Start Time"
+                type="time"
+                value={formData.happyHourStartTime}
+                onChange={(e) => handleChange('happyHourStartTime', e.target.value)}
+                error={Boolean(errors.happyHourStartTime)}
+                helperText={errors.happyHourStartTime}
+                InputLabelProps={{ shrink: true }}
+                size="small"
+                fullWidth
+                required
+              />
+            </Grid>
+            <Grid item xs={6}>
+              <TextField
+                label="End Time"
+                type="time"
+                value={formData.happyHourEndTime}
+                onChange={(e) => handleChange('happyHourEndTime', e.target.value)}
+                error={Boolean(errors.happyHourEndTime)}
+                helperText={errors.happyHourEndTime}
+                InputLabelProps={{ shrink: true }}
+                size="small"
+                fullWidth
+                required
+              />
+            </Grid>
+          </Grid>
 
           <Box sx={{ mb: 2 }}>
             <Typography variant="body2" fontWeight={500} sx={{ mb: 1 }}>
@@ -917,20 +972,21 @@ const AddEditDiscount = () => {
                 ? 'Enter a value between 0 and 100'
                 : 'Enter an amount greater than 0')
             }
+            size="small"
+            fullWidth
             InputProps={{
               ...(formData.happyHourValueType === 'percentage'
                 ? { endAdornment: <InputAdornment position="end">%</InputAdornment> }
                 : { startAdornment: <InputAdornment position="start">$</InputAdornment> }),
               inputProps: { min: 0, ...(formData.happyHourValueType === 'percentage' ? { max: 100 } : { step: 0.01 }) },
             }}
-            sx={{ width: 200 }}
             required
           />
         </Grid>
 
         <Grid item xs={12} md={6}>
           {formData.happyHourStartTime && formData.happyHourEndTime && (
-            <Box sx={{ p: 2, backgroundColor: 'primary.50', borderRadius: 1 }}>
+            <Box sx={{ p: 2, backgroundColor: 'primary.50', borderRadius: 1.5 }}>
               <Typography variant="body2" fontWeight={500}>
                 Preview:
               </Typography>
@@ -948,7 +1004,7 @@ const AddEditDiscount = () => {
   );
 
   const renderPromoCodeSection = () => (
-    <Box sx={{ p: 2, backgroundColor: 'grey.50', borderRadius: 1 }}>
+    <Box sx={sectionCardSx}>
       <Typography variant="subtitle2" gutterBottom fontWeight={600}>
         Promo Code Settings
       </Typography>
@@ -956,7 +1012,7 @@ const AddEditDiscount = () => {
         Customers must enter this promo code at checkout to receive the discount.
       </Typography>
 
-      <Grid container spacing={3}>
+      <Grid container spacing={2}>
         <Grid item xs={12} md={6}>
           <TextField
             label="Promo Code"
@@ -965,7 +1021,9 @@ const AddEditDiscount = () => {
             error={Boolean(errors.promoCode)}
             helperText={errors.promoCode || 'Letters and numbers only (auto-capitalized)'}
             placeholder="e.g., SAVE20"
-            sx={{ width: '100%', mb: 2 }}
+            size="small"
+            fullWidth
+            sx={{ mb: 2 }}
             required
           />
 
@@ -1001,20 +1059,21 @@ const AddEditDiscount = () => {
                 ? 'Enter a value between 0 and 100'
                 : 'Enter an amount greater than 0')
             }
+            size="small"
+            fullWidth
             InputProps={{
               ...(formData.promoCodeValueType === 'percentage'
                 ? { endAdornment: <InputAdornment position="end">%</InputAdornment> }
                 : { startAdornment: <InputAdornment position="start">$</InputAdornment> }),
               inputProps: { min: 0, ...(formData.promoCodeValueType === 'percentage' ? { max: 100 } : { step: 0.01 }) },
             }}
-            sx={{ width: 200 }}
             required
           />
         </Grid>
 
         <Grid item xs={12} md={6}>
           {formData.promoCode && (
-            <Box sx={{ p: 2, backgroundColor: 'primary.50', borderRadius: 1 }}>
+            <Box sx={{ p: 2, backgroundColor: 'primary.50', borderRadius: 1.5 }}>
               <Typography variant="body2" fontWeight={500}>
                 Preview:
               </Typography>
@@ -1032,7 +1091,7 @@ const AddEditDiscount = () => {
   );
 
   const renderStaffLoyaltySection = () => (
-    <Box sx={{ p: 2, backgroundColor: 'grey.50', borderRadius: 1 }}>
+    <Box sx={sectionCardSx}>
       <Typography variant="subtitle2" gutterBottom fontWeight={600}>
         Staff / Loyalty Discount Settings
       </Typography>
@@ -1040,7 +1099,7 @@ const AddEditDiscount = () => {
         This discount is automatically applied when the customer type is selected at checkout.
       </Typography>
 
-      <Grid container spacing={3}>
+      <Grid container spacing={2}>
         <Grid item xs={12} md={6}>
           <Box sx={{ mb: 2 }}>
             <Typography variant="body2" fontWeight={500} sx={{ mb: 1 }}>
@@ -1087,19 +1146,20 @@ const AddEditDiscount = () => {
                 ? 'Enter a value between 0 and 100'
                 : 'Enter an amount greater than 0')
             }
+            size="small"
+            fullWidth
             InputProps={{
               ...(formData.staffLoyaltyValueType === 'percentage'
                 ? { endAdornment: <InputAdornment position="end">%</InputAdornment> }
                 : { startAdornment: <InputAdornment position="start">$</InputAdornment> }),
               inputProps: { min: 0, ...(formData.staffLoyaltyValueType === 'percentage' ? { max: 100 } : { step: 0.01 }) },
             }}
-            sx={{ width: 200 }}
             required
           />
         </Grid>
 
         <Grid item xs={12} md={6}>
-          <Box sx={{ p: 2, backgroundColor: 'primary.50', borderRadius: 1 }}>
+          <Box sx={{ p: 2, backgroundColor: 'primary.50', borderRadius: 1.5 }}>
             <Typography variant="body2" fontWeight={500}>
               Preview:
             </Typography>
@@ -1135,7 +1195,7 @@ const AddEditDiscount = () => {
         return renderStaffLoyaltySection();
       case 'buy_x_get_y':
         return (
-          <Box sx={{ p: 2, backgroundColor: 'grey.50', borderRadius: 1 }}>
+          <Box sx={sectionCardSx}>
             <Typography variant="subtitle2" color="text.secondary" gutterBottom>
               Buy X Get Y Settings
             </Typography>
@@ -1146,7 +1206,7 @@ const AddEditDiscount = () => {
         );
       case 'bundle':
         return (
-          <Box sx={{ p: 2, backgroundColor: 'grey.50', borderRadius: 1 }}>
+          <Box sx={sectionCardSx}>
             <Typography variant="subtitle2" color="text.secondary" gutterBottom>
               Bundle Deal Settings
             </Typography>
@@ -1161,124 +1221,192 @@ const AddEditDiscount = () => {
   };
 
   return (
-    <Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
-        <IconButton onClick={() => navigate('/settings/discounts')} sx={{ mr: 1 }}>
-          <ArrowBackIcon />
-        </IconButton>
-        <Typography variant="h4" fontWeight={700}>
-          {isEditMode ? 'Edit Discount' : 'Add Discount'}
-        </Typography>
-      </Box>
-
-      <Paper sx={{ p: 3, borderRadius: 2 }}>
-        <Grid container spacing={3}>
-          <Grid item xs={12} md={6}>
-            <TextField
-              fullWidth
-              label="Discount Name"
-              value={formData.name}
-              onChange={(e) => handleChange('name', e.target.value)}
-              error={Boolean(errors.name)}
-              helperText={errors.name}
-              required
-            />
-          </Grid>
-
-          <Grid item xs={12} md={6}>
-            <FormControl fullWidth>
-              <InputLabel>Discount Type</InputLabel>
-              <Select
-                value={formData.type}
-                label="Discount Type"
-                onChange={(e) => handleChange('type', e.target.value as DiscountType)}
-              >
-                {discountTypes.map((type) => (
-                  <MenuItem key={type.value} value={type.value}>
-                    {type.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Grid>
-
-          <Grid item xs={12}>
-            <TextField
-              fullWidth
-              label="Description"
-              value={formData.description}
-              onChange={(e) => handleChange('description', e.target.value)}
-              multiline
-              rows={2}
-              placeholder="Optional description for this discount"
-            />
-          </Grid>
-
-          <Grid item xs={12} md={6}>
-            <TextField
-              fullWidth
-              label="Start Date"
-              type="date"
-              value={formData.startDate}
-              onChange={(e) => handleChange('startDate', e.target.value)}
-              InputLabelProps={{ shrink: true }}
-              error={Boolean(errors.startDate)}
-              helperText={errors.startDate}
-              required
-            />
-          </Grid>
-
-          <Grid item xs={12} md={6}>
-            <TextField
-              fullWidth
-              label="End Date"
-              type="date"
-              value={formData.endDate}
-              onChange={(e) => handleChange('endDate', e.target.value)}
-              InputLabelProps={{ shrink: true }}
-              error={Boolean(errors.endDate)}
-              helperText={errors.endDate}
-              required
-            />
-          </Grid>
-
-          <Grid item xs={12}>
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={formData.isActive}
-                  onChange={(e) => handleChange('isActive', e.target.checked)}
-                  color="success"
-                />
-              }
-              label={formData.isActive ? 'Active' : 'Inactive'}
-            />
-          </Grid>
-
-          <Grid item xs={12}>
-            <Divider sx={{ my: 1 }} />
-          </Grid>
-
-          <Grid item xs={12}>
-            <Typography variant="h6" gutterBottom>
-              Type-Specific Settings
-            </Typography>
-            {renderDynamicSection()}
-          </Grid>
-        </Grid>
-
-        <Box sx={{ display: 'flex', gap: 2, mt: 4, justifyContent: 'flex-end' }}>
-          <Button
-            variant="outlined"
-            onClick={() => navigate('/settings/discounts')}
-          >
-            Cancel
-          </Button>
-          <Button variant="contained" onClick={handleSubmit}>
-            {isEditMode ? 'Update Discount' : 'Create Discount'}
-          </Button>
+    <Box sx={{ px: { xs: 2, sm: 3 }, pb: 6 }}>
+      <Box sx={{ maxWidth: 1100, mx: 'auto' }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
+          <IconButton onClick={() => navigate('/settings/discounts')} sx={{ mr: 1 }}>
+            <ArrowBackIcon />
+          </IconButton>
+          <Typography variant="h4" fontWeight={700}>
+            {`${isEditMode ? 'Edit' : 'Add'} ${
+              discountTypes.find((type) => type.value === formData.type)?.label ?? 'Discount'
+            } Discount`}
+          </Typography>
         </Box>
-      </Paper>
+
+        <LocalizationProvider dateAdapter={AdapterDateFns}>
+          <Paper
+            sx={{
+              p: { xs: 2, sm: 3 },
+              borderRadius: 2,
+              '& .MuiOutlinedInput-root:not(.MuiInputBase-multiline)': {
+                height: 42,
+                borderRadius: 1.5,
+              },
+              '& .MuiOutlinedInput-input': { py: 1, fontSize: '0.95rem' },
+              '& .MuiSelect-select': { py: 1, display: 'flex', alignItems: 'center' },
+              '& .MuiInputLabel-root': { fontSize: '0.85rem' },
+              '& .MuiFormHelperText-root': { mt: 0.5 },
+            }}
+          >
+            <Grid container spacing={2}>
+            <Grid item xs={12} md={6}>
+              <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1 }}>
+                Basic Details
+              </Typography>
+              <Grid container spacing={2}>
+                <Grid item xs={12}>
+                  <TextField
+                    fullWidth
+                    size="small"
+                    label="Discount Name"
+                    value={formData.name}
+                    onChange={(e) => handleChange('name', e.target.value)}
+                    error={Boolean(errors.name)}
+                    helperText={errors.name}
+                    required
+                  />
+                </Grid>
+
+                <Grid item xs={12}>
+                  <FormControl fullWidth>
+                    <InputLabel>Discount Type</InputLabel>
+                    <Select
+                      value={formData.type}
+                      label="Discount Type"
+                      disabled
+                      size="small"
+                      renderValue={(value) =>
+                        discountTypes.find((type) => type.value === value)?.label ?? value
+                      }
+                    >
+                      {discountTypes.map((type) => (
+                        <MenuItem key={type.value} value={type.value}>
+                          {type.label}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                </Grid>
+
+                <Grid item xs={12}>
+                  <TextField
+                    fullWidth
+                    size="small"
+                    label="Description"
+                    value={formData.description}
+                    onChange={(e) => handleChange('description', e.target.value)}
+                    multiline
+                    rows={2}
+                    placeholder="Optional description for this discount"
+                  />
+                </Grid>
+              </Grid>
+
+              <Divider sx={{ my: 2 }} />
+
+              <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1 }}>
+                Validity
+              </Typography>
+              <Grid container spacing={2}>
+                <Grid item xs={12} md={4}>
+                  <DatePicker
+                    label="Start Date"
+                    value={toDateValue(formData.startDate)}
+                    onChange={(value) => handleChange('startDate', toDateString(value))}
+                    format="MMM dd, yyyy"
+                    slotProps={{
+                      textField: {
+                        fullWidth: true,
+                        size: 'small',
+                        error: Boolean(errors.startDate),
+                        helperText: errors.startDate,
+                        required: true,
+                      },
+                    }}
+                  />
+                </Grid>
+
+                <Grid item xs={12} md={4}>
+                  <DatePicker
+                    label="End Date"
+                    value={toDateValue(formData.endDate)}
+                    onChange={(value) => handleChange('endDate', toDateString(value))}
+                    format="MMM dd, yyyy"
+                    slotProps={{
+                      textField: {
+                        fullWidth: true,
+                        size: 'small',
+                        error: Boolean(errors.endDate),
+                        helperText: errors.endDate,
+                        required: true,
+                      },
+                    }}
+                  />
+                </Grid>
+
+                <Grid item xs={12} md={4}>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      height: 42,
+                      px: 1.5,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      borderRadius: 1.5,
+                    }}
+                  >
+                    <FormControlLabel
+                      sx={{ m: 0 }}
+                      control={
+                        <Switch
+                          checked={formData.isActive}
+                          onChange={(e) => handleChange('isActive', e.target.checked)}
+                          color="success"
+                          size="small"
+                        />
+                      }
+                      label={formData.isActive ? 'Active' : 'Inactive'}
+                    />
+                  </Box>
+                </Grid>
+              </Grid>
+            </Grid>
+
+            <Grid item xs={12} md={6}>
+              <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 1 }}>
+                Type-Specific Settings
+              </Typography>
+              {renderDynamicSection()}
+            </Grid>
+          </Grid>
+
+            <Box
+              sx={{
+                display: 'flex',
+                gap: 2,
+                mt: 3,
+                justifyContent: 'flex-end',
+                position: 'sticky',
+                bottom: 0,
+                pt: 2,
+                pb: 1,
+                bgcolor: 'background.paper',
+                borderTop: '1px solid',
+                borderColor: 'divider',
+              }}
+            >
+              <Button variant="outlined" onClick={() => navigate('/settings/discounts')}>
+                Cancel
+              </Button>
+              <Button variant="contained" onClick={handleSubmit}>
+                {isEditMode ? 'Update Discount' : 'Create Discount'}
+              </Button>
+            </Box>
+          </Paper>
+        </LocalizationProvider>
+      </Box>
     </Box>
   );
 };

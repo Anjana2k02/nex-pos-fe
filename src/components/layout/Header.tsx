@@ -15,18 +15,27 @@ import {
   Notifications as NotificationsIcon,
   Search as SearchIcon,
   AccountCircle,
+  DarkModeOutlined,
+  LightModeOutlined,
 } from '@mui/icons-material';
 import { useState } from 'react';
 import { styled } from '@mui/material/styles';
+import { useThemeMode } from '../../context/ThemeModeContext';
 
 const drawerWidth = 260;
 
 const Search = styled('div')(({ theme }) => ({
   position: 'relative',
   borderRadius: theme.shape.borderRadius,
-  backgroundColor: alpha(theme.palette.common.white, 0.15),
+  backgroundColor:
+    theme.palette.mode === 'dark'
+      ? alpha(theme.palette.common.white, 0.08)
+      : alpha(theme.palette.common.black, 0.04),
   '&:hover': {
-    backgroundColor: alpha(theme.palette.common.white, 0.25),
+    backgroundColor:
+      theme.palette.mode === 'dark'
+        ? alpha(theme.palette.common.white, 0.12)
+        : alpha(theme.palette.common.black, 0.08),
   },
   marginRight: theme.spacing(2),
   marginLeft: 0,
@@ -48,7 +57,7 @@ const SearchIconWrapper = styled('div')(({ theme }) => ({
 }));
 
 const StyledInputBase = styled(InputBase)(({ theme }) => ({
-  color: 'inherit',
+  color: theme.palette.text.primary,
   '& .MuiInputBase-input': {
     padding: theme.spacing(1, 1, 1, 0),
     paddingLeft: `calc(1em + ${theme.spacing(4)})`,
@@ -62,6 +71,7 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
 
 const Header = () => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const { mode, toggleMode } = useThemeMode();
 
   const handleMenu = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
@@ -77,8 +87,10 @@ const Header = () => {
       sx={{
         width: `calc(100% - ${drawerWidth}px)`,
         ml: `${drawerWidth}px`,
-        backgroundColor: 'white',
+        backgroundColor: 'background.paper',
         color: 'text.primary',
+        borderBottom: '1px solid',
+        borderColor: 'divider',
       }}
     >
       <Toolbar>
@@ -97,6 +109,13 @@ const Header = () => {
         </Search>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <IconButton
+            size="large"
+            color="inherit"
+            onClick={toggleMode}
+          >
+            {mode === 'dark' ? <LightModeOutlined /> : <DarkModeOutlined />}
+          </IconButton>
           <IconButton size="large" color="inherit">
             <Badge badgeContent={4} color="error">
               <NotificationsIcon />

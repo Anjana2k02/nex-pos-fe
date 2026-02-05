@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Box, Typography, Grid, IconButton } from '@mui/material';
-import { ArrowBack } from '@mui/icons-material';
+import { Box, Typography, Grid, IconButton, Dialog, Button } from '@mui/material';
+import { ArrowBack, CheckCircle } from '@mui/icons-material';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import MenuItemCard from '../components/pos/MenuItemCard';
 import PaymentPanel from '../components/pos/PaymentPanel';
@@ -8,6 +8,7 @@ import CustomizationDialog from '../components/pos/CustomizationDialog';
 import CategoryPanel from '../components/pos/CategoryPanel';
 import BillPopup from '../components/pos/BillPopup';
 import { menuItems, categories, MenuItem, tableOrders, rooms, deliveryOrders } from '../data/posData';
+import { useBusinessType } from '../context/BusinessTypeContext';
 
 interface OrderItem {
   id: string;
@@ -24,6 +25,7 @@ const OrderDetail = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { id, type } = useParams();
+  const { businessType } = useBusinessType();
 
   // Get items from navigation state (when returning from checkout)
   const stateItems = (location.state as { items?: OrderItem[] })?.items;
@@ -35,6 +37,7 @@ const OrderDetail = () => {
   const [selectedMenuItem, setSelectedMenuItem] = useState<MenuItem | null>(null);
   const [isOccupiedTable, setIsOccupiedTable] = useState(false);
   const [billPopupOpen, setBillPopupOpen] = useState(false);
+  const [orderSuccessOpen, setOrderSuccessOpen] = useState(false);
   const [billData, setBillData] = useState<{
     orderNumber: string;
     orderType: 'dining' | 'takeaway' | 'delivery';
@@ -202,6 +205,13 @@ const OrderDetail = () => {
       tableInfo = id || '';
     }
 
+    // For restaurant/bar dining orders (new table orders), show success message instead of bill
+    const isRestaurantOrBar = businessType === 'restaurant' || businessType === 'restaurant-bar';
+    if (isRestaurantOrBar && orderType === 'dining' && !isOccupiedTable) {
+      setOrderSuccessOpen(true);
+      return;
+    }
+
     // Set bill data
     setBillData({
       orderNumber,
@@ -362,6 +372,49 @@ const OrderDetail = () => {
           tableInfo={billData.tableInfo}
         />
       )}
+
+      {/* Order Placed Success Dialog - for restaurant/bar dining orders */}
+      <Dialog
+        open={orderSuccessOpen}
+        onClose={() => {
+          setOrderSuccessOpen(false);
+          navigate('/pos');
+        }}
+        PaperProps={{
+          sx: {
+            borderRadius: 3,
+            p: 4,
+            textAlign: 'center',
+            maxWidth: '360px',
+          },
+        }}
+        sx={{
+          '& .MuiBackdrop-root': {
+            backdropFilter: 'blur(8px)',
+            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+          },
+        }}
+      >
+        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+          <CheckCircle sx={{ fontSize: 64, color: 'success.main' }} />
+          <Typography variant="h5" fontWeight={700}>
+            Order Placed Successfully!
+          </Typography>
+          <Button
+            variant="contained"
+            color="success"
+            size="large"
+            fullWidth
+            onClick={() => {
+              setOrderSuccessOpen(false);
+              navigate('/pos');
+            }}
+            sx={{ mt: 1, py: 1.2, fontWeight: 700, textTransform: 'none', fontSize: '1rem' }}
+          >
+            OK
+          </Button>
+        </Box>
+      </Dialog>
     </Box>
   );
 };

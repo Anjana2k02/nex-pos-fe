@@ -3,14 +3,14 @@ import {
   Typography,
   Grid,
   Paper,
-  List,
-  ListItem,
   ListItemButton,
   ListItemIcon,
   ListItemText,
+  alpha,
 } from '@mui/material';
 import {
   LocalOffer as DiscountIcon,
+  LocalShipping as DeliveryIcon,
   Store as StoreIcon,
   Payment as PaymentIcon,
   Receipt as TaxIcon,
@@ -39,12 +39,20 @@ const settingsMenuItems: SettingsMenuItem[] = [
     enabled: true,
   },
   {
+    id: 'delivery-partners',
+    title: 'Delivery Partners',
+    description: 'Manage aggregators and delivery channels',
+    icon: <DeliveryIcon />,
+    path: '/settings/delivery-partners',
+    enabled: true,
+  },
+  {
     id: 'store',
     title: 'Store Settings',
     description: 'Configure store information and preferences',
     icon: <StoreIcon />,
     path: '/settings/store',
-    enabled: false,
+    enabled: true,
   },
   {
     id: 'payment',
@@ -52,7 +60,7 @@ const settingsMenuItems: SettingsMenuItem[] = [
     description: 'Manage accepted payment methods',
     icon: <PaymentIcon />,
     path: '/settings/payment',
-    enabled: false,
+    enabled: true,
   },
   {
     id: 'tax',
@@ -60,7 +68,7 @@ const settingsMenuItems: SettingsMenuItem[] = [
     description: 'Configure tax rates and rules',
     icon: <TaxIcon />,
     path: '/settings/tax',
-    enabled: false,
+    enabled: true,
   },
   {
     id: 'users',
@@ -68,7 +76,7 @@ const settingsMenuItems: SettingsMenuItem[] = [
     description: 'Manage staff accounts and roles',
     icon: <UsersIcon />,
     path: '/settings/users',
-    enabled: false,
+    enabled: true,
   },
   {
     id: 'printer',
@@ -76,7 +84,7 @@ const settingsMenuItems: SettingsMenuItem[] = [
     description: 'Configure receipt and kitchen printers',
     icon: <PrinterIcon />,
     path: '/settings/printer',
-    enabled: false,
+    enabled: true,
   },
 ];
 
@@ -89,63 +97,88 @@ const Settings = () => {
         Settings
       </Typography>
       <Grid container spacing={2}>
-        <Grid item xs={12}>
-          <Paper sx={{ borderRadius: 2, overflow: 'hidden' }}>
-            <List disablePadding>
-              {settingsMenuItems.map((item, index) => (
-                <ListItem
-                  key={item.id}
-                  disablePadding
-                  divider={index < settingsMenuItems.length - 1}
-                >
-                  <ListItemButton
-                    onClick={() => item.enabled && navigate(item.path)}
-                    disabled={!item.enabled}
+        {settingsMenuItems.map((item) => (
+          <Grid item xs={12} sm={6} key={item.id}>
+            <Paper
+              elevation={item.enabled ? 2 : 0}
+              sx={{
+                borderRadius: 3,
+                overflow: 'hidden',
+                border: '1px solid',
+                borderColor: item.enabled ? 'transparent' : 'divider',
+                opacity: item.enabled ? 1 : 0.6,
+                transition: 'all 0.2s ease-in-out',
+                '&:hover': item.enabled
+                  ? {
+                      elevation: 6,
+                      transform: 'translateY(-2px)',
+                      boxShadow: '0 4px 20px rgba(0,0,0,0.12)',
+                    }
+                  : undefined,
+              }}
+            >
+              <ListItemButton
+                onClick={() => item.enabled && navigate(item.path)}
+                disabled={!item.enabled}
+                sx={{
+                  py: 3,
+                  px: 3,
+                  '&:hover': {
+                    backgroundColor: item.enabled
+                      ? (theme) => alpha(theme.palette.primary.main, 0.06)
+                      : undefined,
+                  },
+                }}
+              >
+                <ListItemIcon sx={{ minWidth: 64 }}>
+                  <Box
                     sx={{
-                      py: 2,
-                      '&:hover': {
-                        backgroundColor: item.enabled
-                          ? 'rgba(255, 107, 53, 0.08)'
-                          : undefined,
-                      },
+                      width: 48,
+                      height: 48,
+                      borderRadius: 2,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      bgcolor: item.enabled
+                        ? (theme) => alpha(theme.palette.primary.main, 0.12)
+                        : 'grey.100',
+                      color: item.enabled ? 'primary.main' : 'text.disabled',
+                      '& .MuiSvgIcon-root': { fontSize: 26 },
                     }}
                   >
-                    <ListItemIcon
-                      sx={{
-                        color: item.enabled ? 'primary.main' : 'text.disabled',
-                        minWidth: 48,
-                      }}
+                    {item.icon}
+                  </Box>
+                </ListItemIcon>
+                <ListItemText
+                  primary={
+                    <Typography
+                      fontSize="1.15rem"
+                      fontWeight={700}
+                      color={item.enabled ? 'text.primary' : 'text.disabled'}
+                      sx={{ mb: 0.3 }}
                     >
-                      {item.icon}
-                    </ListItemIcon>
-                    <ListItemText
-                      primary={
-                        <Typography
-                          fontWeight={500}
-                          color={item.enabled ? 'text.primary' : 'text.disabled'}
-                        >
-                          {item.title}
-                        </Typography>
-                      }
-                      secondary={
-                        <Typography
-                          variant="body2"
-                          color={item.enabled ? 'text.secondary' : 'text.disabled'}
-                        >
-                          {item.description}
-                          {!item.enabled && ' (Coming Soon)'}
-                        </Typography>
-                      }
-                    />
-                    {item.enabled && (
-                      <ChevronRightIcon sx={{ color: 'text.secondary' }} />
-                    )}
-                  </ListItemButton>
-                </ListItem>
-              ))}
-            </List>
-          </Paper>
-        </Grid>
+                      {item.title}
+                    </Typography>
+                  }
+                  secondary={
+                    <Typography
+                      variant="body2"
+                      fontSize="0.875rem"
+                      color={item.enabled ? 'text.secondary' : 'text.disabled'}
+                    >
+                      {item.description}
+                    </Typography>
+                  }
+                />
+                {item.enabled && (
+                  <ChevronRightIcon
+                    sx={{ color: 'text.secondary', fontSize: 28 }}
+                  />
+                )}
+              </ListItemButton>
+            </Paper>
+          </Grid>
+        ))}
       </Grid>
     </Box>
   );

@@ -17,6 +17,7 @@ import {
   InputLabel,
   Stack,
   TableSortLabel,
+  alpha,
 } from '@mui/material';
 import {
   AttachMoney,
@@ -112,7 +113,7 @@ const Dashboard = () => {
   };
 
   return (
-    <Box>
+    <Box sx={{ px: { xs: 1, sm: 2 } }}>
       <Typography variant="h4" fontWeight={700} gutterBottom>
         Dashboard
       </Typography>
@@ -198,7 +199,14 @@ const Dashboard = () => {
       <TableContainer component={Paper} elevation={2}>
         <Table>
           <TableHead>
-            <TableRow sx={{ backgroundColor: 'grey.100' }}>
+            <TableRow
+              sx={(theme) => ({
+                backgroundColor:
+                  theme.palette.mode === 'dark'
+                    ? alpha(theme.palette.common.white, 0.06)
+                    : theme.palette.grey[100],
+              })}
+            >
               <TableCell>
                 <TableSortLabel
                   active={sortField === 'orderNumber'}
